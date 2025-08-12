@@ -43,9 +43,7 @@ def logic(code):
                 if data_ptr > 0:
                     data_ptr -= 1
                 else:
-                    raise RuntimeError(
-                        "Attempted to move data pointer left from cell 0"
-                    )
+                    exit("Error: Pointer moved left of 0")
             case "+":
                 array[data_ptr] = (cell + 1) % 256
             case "-":
@@ -67,12 +65,14 @@ def logic(code):
 
 def main():
     if len(sys.argv) != 2:
-        raise RuntimeError(f"Usage: '{sys.argv[0]}' filename")
+        exit(f"Usage: '{sys.argv[0]}' filename")
 
-    with open(sys.argv[1], "r", encoding="utf8") as f:
-        code = f.read()
-        code = "".join(char for char in code if char in COMMANDS)
-        logic(code)
+    try:
+        with open(sys.argv[1], "r", encoding="utf8") as f:
+            code = "".join(char for char in f.read() if char in COMMANDS)
+            execute(code)
+    except FileNotFoundError:
+        exit(f"Error: File '{sys.argv[1]}' not found")
 
 
 if __name__ == "__main__":
