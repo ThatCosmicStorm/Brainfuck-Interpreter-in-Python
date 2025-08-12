@@ -47,15 +47,9 @@ def logic(code):
                         "Attempted to move data pointer left from cell 0"
                     )
             case "+":
-                if cell < 255:
-                    array[data_ptr] += 1
-                else:
-                    array[data_ptr] = 0
+                array[data_ptr] = (cell + 1) % 256
             case "-":
-                if cell > 0:
-                    array[data_ptr] -= 1
-                else:
-                    array[data_ptr] = 255
+                array[data_ptr] = (cell - 1) % 256
             case "[":
                 if not cell:
                     instruct_ptr = bracemap[instruct_ptr]
