@@ -7,60 +7,53 @@ import readchar
 COMMANDS = "+-<>[].,"
 
 
-def get_loop_positions(code) -> dict[int, int]:
-    stack: list[int] = []
-    bracemap: dict[int, int] = {}
+def get_loop_positions(code: str) -> dict[int, int]:
+    stack, bracemap = [], {}
 
     for pos, cmd in enumerate(code):
         match cmd:
             case "[":
                 stack.append(pos)
             case "]":
-                start: int = stack.pop()
-                bracemap[start] = pos
-                bracemap[pos] = start
+                start = stack.pop()
+                bracemap[start], bracemap[pos] = pos, start
 
     return bracemap
 
 
-def execute(code):
+def execute(code: str):
 
     bracemap = get_loop_positions(code)
 
-    array: list[int] = [0]
-    data_ptr: int = 0
-    instruct_ptr: int = 0
+    array = [0]
 
-    while instruct_ptr < len(code):
-        command: str = code[instruct_ptr]
-        cell: int = array[data_ptr]
-        match command:
+    data_pointer = 0
+    dp = data_pointer
+
+    instruction_pointer = 0
+    ip = instruction_pointer
+
+    while ip < len(code):
+        match code[ip]:
             case ">":
-                data_ptr += 1
-                if data_ptr == len(array):
-                    array.append(0)
+                dp += 1
+                if dp == len(array): array.append(0)
             case "<":
-                if data_ptr > 0:
-                    data_ptr -= 1
-                else:
-                    exit("Error: Pointer moved left of 0")
+                dp -= 1 if dp > 0 else exit("Error: Pointer moved left of 0")
             case "+":
-                array[data_ptr] = (cell + 1) % 256
+                array[dp] = (array[dp] + 1) % 256
             case "-":
-                array[data_ptr] = (cell - 1) % 256
+                array[dp] = (array[dp] - 1) % 256
             case "[":
-                if not cell:
-                    instruct_ptr = bracemap[instruct_ptr]
+                if not array[dp]: ip = bracemap[ip]
             case "]":
-                if cell:
-                    instruct_ptr = bracemap[instruct_ptr]
+                if array[dp]: ip = bracemap[ip]
             case ".":
-                ascii_char: str = chr(cell)
-                sys.stdout.write(ascii_char)
+                sys.stdout.write(chr(array[dp]))
             case ",":
-                cell = ord(readchar.readchar())
+                array[dp] = ord(readchar.readchar())
 
-        instruct_ptr += 1
+        ip += 1
 
 
 def main():
