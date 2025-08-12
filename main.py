@@ -23,7 +23,7 @@ def get_loop_positions(code) -> dict[int, int]:
     return bracemap
 
 
-def logic(code):
+def execute(code):
 
     bracemap = get_loop_positions(code)
 
